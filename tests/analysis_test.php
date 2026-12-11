@@ -108,7 +108,9 @@ test('file guard: snapshot skips vendor and backups, backup keeps relative paths
     same(5, count($before));
     $file = FileGuard::normal($dir . '/src/modern.php');
     file_put_contents($file, "\n", FILE_APPEND);
-    same([$file], FileGuard::changed($before, FileGuard::snapshot([$dir])));
+    $after = FileGuard::snapshot([$dir]);
+    same(array_keys($before), array_keys($after));
+    ok($before[$file] !== $after[$file], 'the snapshot sees the edit');
     $backup = FileGuard::backup([$file], $dir, 'stamp');
     ok(is_file($backup . '/src/modern.php'));
     $second = FileGuard::backup([$file], $dir, 'stamp');

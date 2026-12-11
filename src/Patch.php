@@ -6,7 +6,7 @@ namespace PhpUpgradeRules;
 
 /**
  * Applies a unified diff (as Rector prints it) to the original text.
- * Used to check that what Rector wrote is exactly what the dry run showed.
+ * `fix --write` uses it to write exactly the diff the dry run showed.
  */
 final class Patch
 {

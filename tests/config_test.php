@@ -81,3 +81,20 @@ test('skip patterns: backslashes become slashes and commas stay inside a pattern
     lacks('<file>', $xml);
     ok(simplexml_load_string($xml) !== false);
 });
+
+test('ci: a job runs the integration tests against the real tools', function (): void {
+    $ci = (string) file_get_contents(__DIR__ . '/../.github/workflows/ci.yml');
+    has('real-tools:', $ci);
+    has('PHP_UPGRADE_RULES_REAL_RECTOR:', $ci);
+    has('PHP_UPGRADE_RULES_REAL_PHPCS:', $ci);
+    has('php tests/run.php integration', $ci);
+    // The same packages and constraints that the tool tells users to install.
+    has(substr(\PhpUpgradeRules\Tools::INSTALL, strlen('composer require --dev ')), $ci);
+    has('- cron:', $ci);
+});
+
+test('ci: the PHP matrix reaches the newest target version', function (): void {
+    $ci = (string) file_get_contents(__DIR__ . '/../.github/workflows/ci.yml');
+    $targets = \PhpUpgradeRules\Versions::TARGETS;
+    has('"' . end($targets) . '"', $ci);
+});

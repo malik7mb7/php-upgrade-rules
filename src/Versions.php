@@ -86,11 +86,4 @@ final class Versions
         }
         return self::TARGETS[$i + 1];
     }
-
-    /** 8.4 => 80400, the format Rector and PHPStan use. */
-    public static function id(string $version): int
-    {
-        [$major, $minor] = array_map('intval', explode('.', $version));
-        return $major * 10000 + $minor * 100;
-    }
 }

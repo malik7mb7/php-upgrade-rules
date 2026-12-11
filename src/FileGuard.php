@@ -55,25 +55,6 @@ final class FileGuard
     }
 
     /**
-     * Files whose hash changed, appeared or disappeared.
-     *
-     * @param array<string, string> $before
-     * @param array<string, string> $after
-     * @return list<string>
-     */
-    public static function changed(array $before, array $after): array
-    {
-        $changed = [];
-        foreach ($before + $after as $file => $_) {
-            if (($before[$file] ?? null) !== ($after[$file] ?? null)) {
-                $changed[] = $file;
-            }
-        }
-        sort($changed);
-        return $changed;
-    }
-
-    /**
      * Copies files into <base>/.php-upgrade-rules-backup/<stamp>/ keeping their relative paths.
      *
      * @param list<string> $files absolute paths inside $base

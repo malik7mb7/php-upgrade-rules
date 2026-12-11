@@ -66,23 +66,4 @@ final class Catalog
         }
         return null;
     }
-
-    /**
-     * Rules that use this Rector class.
-     *
-     * @return list<Rule>
-     */
-    public function forRector(string $class): array
-    {
-        return array_values(array_filter(
-            $this->rules,
-            static fn (Rule $r): bool => in_array($class, $r->rectorClasses(), true),
-        ));
-    }
-
-    /** @return list<string> */
-    public function ids(): array
-    {
-        return array_map(static fn (Rule $r): string => $r->id, $this->rules);
-    }
 }

@@ -22,7 +22,7 @@ function phpNetAnchors(): array
 test('catalog: loads every rule and ids are unique', function (): void {
     $catalog = Catalog::load();
     ok(count($catalog->rules) >= 30, 'expected at least 30 rules');
-    same(count($catalog->rules), count(array_unique($catalog->ids())));
+    same(count($catalog->rules), count(array_unique(array_map(static fn ($r): string => $r->id, $catalog->rules))));
 });
 
 test('catalog: every rule cites a php.net migration entry that exists', function (): void {
@@ -140,7 +140,6 @@ test('versions: support status follows the php.net dates', function (): void {
     same('8.0', Versions::next('7.4'));
     same('7.1', Versions::next('7.0'));
     same(null, Versions::next('8.6'));
-    same(80400, Versions::id('8.4'));
     ok(Versions::isTarget('8.6'));
     ok(!Versions::isTarget('8'));
     ok(!Versions::isTarget('5.6'));
