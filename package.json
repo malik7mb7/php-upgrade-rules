@@ -1,0 +1,34 @@
+{
+  "name": "php-upgrade-rules",
+  "version": "0.1.0",
+  "description": "Ready-made upgrade rules for old PHP projects: Rector and PHPCompatibility configs with a report that marks each change as a safe fix or one that needs review.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "malik7mb7",
+  "homepage": "https://github.com/malik7mb7/php-upgrade-rules#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malik7mb7/php-upgrade-rules.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test && php tests/run.php",
+    "test:js": "node --test",
+    "test:php": "php tests/run.php",
+    "readme:check": "node scripts/readme-check.mjs README.md"
+  },
+  "keywords": [
+    "php",
+    "upgrade",
+    "migration",
+    "rector",
+    "phpcompatibility",
+    "php_codesniffer",
+    "deprecations",
+    "wordpress",
+    "legacy"
+  ]
+}

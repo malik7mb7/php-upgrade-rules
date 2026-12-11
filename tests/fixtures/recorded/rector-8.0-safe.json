@@ -1,0 +1,66 @@
+{
+    "totals": {
+        "changed_files": 2,
+        "errors": 0
+    },
+    "file_diffs": [
+        {
+            "file": "{{PATH}}\\deprecated_php84_86.php",
+            "diff": "--- Original\n+++ New\n@@ -16,7 +16,7 @@\n         if (is_integer($count) && array_key_exists(null, $rows)) {\n             $listing = `ls`;\n         }\n-        define('EXPORT_DONE', true, false);\n+        define('EXPORT_DONE', true);\n         $ch = curl_init();\n         curl_close($ch);\n         trigger_error('stop', E_USER_ERROR);\n",
+            "applied_rectors": [
+                "Rector\\Removing\\Rector\\FuncCall\\RemoveFuncCallArgRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Removing\\Rector\\FuncCall\\RemoveFuncCallArgRector",
+                    "line": 19
+                }
+            ]
+        },
+        {
+            "file": "{{PATH}}\\removed_in_php80.php",
+            "diff": "--- Original\n+++ New\n@@ -7,12 +7,12 @@\n     while (list($key, $value) = each($cart)) {\n         $out[] = $key . '=' . $value;\n     }\n-    $first = $cart{0};\n+    $first = $cart[0];\n     $sorter = create_function('$a, $b', 'return $a - $b;');\n-    $price = (real) '9.5';\n-    $check = is_real($price);\n-    $label = $price > 10 ? 'big' : $price > 5 ? 'medium' : 'small';\n-    $joined = implode($out, ',');\n+    $price = (float) '9.5';\n+    $check = is_float($price);\n+    $label = ($price > 10 ? 'big' : $price > 5) ? 'medium' : 'small';\n+    $joined = implode(',', $out);\n     $empty = (unset) $first;\n     return money_format('%i', $price) . $label . $joined;\n }\n",
+            "applied_rectors": [
+                "Rector\\CodingStyle\\Rector\\FuncCall\\ConsistentImplodeRector",
+                "Rector\\Php74\\Rector\\ArrayDimFetch\\CurlyToSquareBracketArrayStringRector",
+                "Rector\\Php74\\Rector\\Ternary\\ParenthesizeNestedTernaryRector",
+                "Rector\\Renaming\\Rector\\Cast\\RenameCastRector",
+                "Rector\\Renaming\\Rector\\FuncCall\\RenameFunctionRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Php74\\Rector\\ArrayDimFetch\\CurlyToSquareBracketArrayStringRector",
+                    "line": 10
+                },
+                {
+                    "rector": "Rector\\Renaming\\Rector\\Cast\\RenameCastRector",
+                    "line": 12
+                },
+                {
+                    "rector": "Rector\\Renaming\\Rector\\FuncCall\\RenameFunctionRector",
+                    "line": 13
+                },
+                {
+                    "rector": "Rector\\Php74\\Rector\\Ternary\\ParenthesizeNestedTernaryRector",
+                    "line": 14
+                },
+                {
+                    "rector": "Rector\\CodingStyle\\Rector\\FuncCall\\ConsistentImplodeRector",
+                    "line": 15
+                },
+                {
+                    "rector": "Rector\\Php74\\Rector\\ArrayDimFetch\\CurlyToSquareBracketArrayStringRector",
+                    "line": 10
+                },
+                {
+                    "rector": "Rector\\Php74\\Rector\\Ternary\\ParenthesizeNestedTernaryRector",
+                    "line": 14
+                }
+            ]
+        }
+    ],
+    "changed_files": [
+        "{{PATH}}\\deprecated_php84_86.php",
+        "{{PATH}}\\removed_in_php80.php"
+    ]
+}

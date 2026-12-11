@@ -1,0 +1,58 @@
+{
+    "totals": {
+        "changed_files": 2,
+        "errors": 0
+    },
+    "file_diffs": [
+        {
+            "file": "{{PATH}}\\old_php5.php",
+            "diff": "--- Original\n+++ New\n@@ -3,7 +3,7 @@\n \n class Invoice\n {\n-    public function Invoice($total)\n+    public function __construct($total)\n     {\n         $this->total = $total;\n     }\n@@ -11,7 +11,7 @@\n \n function find_lines($text)\n {\n-    if (ereg('^[0-9]+', $text)) {\n+    if (preg_match('#^[0-9]+#m', $text)) {\n         return mysql_query('SELECT 1');\n     }\n     return array();\n",
+            "applied_rectors": [
+                "Rector\\Php70\\Rector\\ClassMethod\\Php4ConstructorRector",
+                "Rector\\Php70\\Rector\\FuncCall\\EregToPregMatchRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Php70\\Rector\\ClassMethod\\Php4ConstructorRector",
+                    "line": 4
+                },
+                {
+                    "rector": "Rector\\Php70\\Rector\\FuncCall\\EregToPregMatchRector",
+                    "line": 14
+                }
+            ]
+        },
+        {
+            "file": "{{PATH}}\\removed_in_php80.php",
+            "diff": "--- Original\n+++ New\n@@ -4,15 +4,17 @@\n function cart_items($cart)\n {\n     $out = array();\n-    while (list($key, $value) = each($cart)) {\n+    foreach ($cart as $key => $value) {\n         $out[] = $key . '=' . $value;\n     }\n     $first = $cart{0};\n-    $sorter = create_function('$a, $b', 'return $a - $b;');\n+    $sorter = function ($a, $b) {\n+        return $a - $b;\n+    };\n     $price = (real) '9.5';\n     $check = is_real($price);\n     $label = $price > 10 ? 'big' : $price > 5 ? 'medium' : 'small';\n     $joined = implode($out, ',');\n-    $empty = (unset) $first;\n-    return money_format('%i', $price) . $label . $joined;\n+    $empty = null;\n+    return number_format(round($price, 2, PHP_ROUND_HALF_ODD), 2, '.', '') . $label . $joined;\n }\n",
+            "applied_rectors": [
+                "Rector\\Php72\\Rector\\FuncCall\\CreateFunctionToAnonymousFunctionRector",
+                "Rector\\Php72\\Rector\\Unset_\\UnsetCastRector",
+                "Rector\\Php72\\Rector\\While_\\WhileEachToForeachRector",
+                "Rector\\Php74\\Rector\\FuncCall\\MoneyFormatToNumberFormatRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Php72\\Rector\\While_\\WhileEachToForeachRector",
+                    "line": 7
+                },
+                {
+                    "rector": "Rector\\Php72\\Rector\\FuncCall\\CreateFunctionToAnonymousFunctionRector",
+                    "line": 11
+                },
+                {
+                    "rector": "Rector\\Php72\\Rector\\Unset_\\UnsetCastRector",
+                    "line": 16
+                },
+                {
+                    "rector": "Rector\\Php74\\Rector\\FuncCall\\MoneyFormatToNumberFormatRector",
+                    "line": 17
+                }
+            ]
+        }
+    ],
+    "changed_files": [
+        "{{PATH}}\\old_php5.php",
+        "{{PATH}}\\removed_in_php80.php"
+    ]
+}

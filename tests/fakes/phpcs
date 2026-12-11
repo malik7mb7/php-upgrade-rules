@@ -1,0 +1,48 @@
+#!/usr/bin/env php
+<?php
+
+// A stand-in for PHP_CodeSniffer with PHPCompatibility, used by the offline tests.
+// It replays output recorded from PHP_CodeSniffer 4.0.4 (tests/fixtures/recorded).
+// FAKE_MODE=old reports version 3.13.0; FAKE_MODE=nostandard has no PHPCompatibility.
+
+declare(strict_types=1);
+
+$args = array_slice($argv, 1);
+$mode = (string) getenv('FAKE_MODE');
+$log = getenv('FAKE_LOG');
+if (is_string($log) && $log !== '') {
+    file_put_contents($log, 'phpcs ' . implode(' ', $args) . "\n", FILE_APPEND);
+}
+if (in_array('--version', $args, true)) {
+    echo 'PHP_CodeSniffer version ' . ($mode === 'old' ? '3.13.0' : '4.0.4') . " (stable) by Squiz and PHPCSStandards\n";
+    exit(0);
+}
+if (in_array('-i', $args, true)) {
+    echo $mode === 'nostandard'
+        ? "The installed coding standards are PEAR, PSR1, PSR2, PSR12, Squiz and Zend\n"
+        : "The installed coding standards are PEAR, PSR1, PSR2, PSR12, Squiz, Zend, PHPCompatibility, PHPCompatibilityWP and PHPCSUtils\n";
+    exit(0);
+}
+
+$option = static function (string $name) use ($args): string {
+    foreach ($args as $arg) {
+        if (str_starts_with($arg, "--$name=")) {
+            return substr($arg, strlen($name) + 3);
+        }
+    }
+    return '';
+};
+$ruleset = (string) file_get_contents($option('standard'));
+preg_match('/name="testVersion" value="([^"]+)"/', $ruleset, $m);
+$testVersion = $m[1];
+if (is_string($log) && $log !== '') {
+    file_put_contents($log, $ruleset, FILE_APPEND);
+}
+$path = str_replace('\\', '/', (string) end($args));
+$file = __DIR__ . "/../fixtures/recorded/phpcs-$testVersion.json";
+if (!is_file($file)) {
+    fwrite(STDERR, "fake phpcs: nothing recorded for $testVersion\n");
+    exit(1);
+}
+file_put_contents($option('report-file'), str_replace('{{PATH}}', substr((string) json_encode($path, JSON_UNESCAPED_SLASHES), 1, -1), (string) file_get_contents($file)));
+exit(2);

@@ -1,0 +1,85 @@
+#!/usr/bin/env php
+<?php
+
+// A stand-in for Rector, used by the offline tests. It replays output that was
+// recorded from Rector 2.9.4 (tests/fixtures/recorded). FAKE_MODE changes how it behaves:
+//   old      - report version 1.2.0
+//   garbage  - print text that is not JSON
+//   error    - add a parse error to the report
+//   weird    - return a report with the wrong shape
+//   baddiff  - report a diff whose context does not match the file
+
+declare(strict_types=1);
+
+$args = array_slice($argv, 1);
+$mode = (string) getenv('FAKE_MODE');
+$log = getenv('FAKE_LOG');
+if (is_string($log) && $log !== '') {
+    file_put_contents($log, 'rector ' . implode(' ', $args) . "\n", FILE_APPEND);
+}
+if (in_array('--version', $args, true)) {
+    echo $mode === 'old' ? "Rector 1.2.0\n" : "Rector 2.9.4\n";
+    exit(0);
+}
+if ($mode === 'weird') {
+    echo '{"totals": {"changed_files": 1, "errors": 0}, "file_diffs": "not a list"}';
+    exit(0);
+}
+if ($mode === 'garbage') {
+    echo "PHP Fatal error: something went wrong\n";
+    exit(255);
+}
+
+$config = (string) file_get_contents($args[array_search('--config', $args, true) + 1]);
+preg_match('/PhpVersion::PHP_(\d)(\d)/', $config, $m);
+$target = "$m[1].$m[2]";
+preg_match("/->withPaths\\(\\['([^']+)'/", $config, $p);
+$path = stripslashes($p[1]);
+require __DIR__ . '/../../src/bootstrap.php';
+$kind = 'review';
+foreach (PhpUpgradeRules\Catalog::load()->rules as $rule) {
+    foreach ($rule->rectorClasses() as $class) {
+        if ($rule->fix === 'safe' && str_contains($config, '\\' . $class . '::class')) {
+            $kind = 'safe';
+        }
+    }
+}
+$dryRun = in_array('--dry-run', $args, true);
+
+$file = __DIR__ . "/../fixtures/recorded/rector-$target-$kind.json";
+if (!is_file($file)) {
+    fwrite(STDERR, "fake rector: nothing recorded for $target $kind\n");
+    exit(1);
+}
+$json = str_replace('{{PATH}}', substr((string) json_encode(str_replace('\\', '/', $path), JSON_UNESCAPED_SLASHES), 1, -1), (string) file_get_contents($file));
+$report = json_decode($json, true);
+
+// Keep only the changes of rules that the config asks for.
+$diffs = [];
+foreach ($report['file_diffs'] ?? [] as $diff) {
+    $diff['changes'] = array_values(array_filter($diff['changes'], static fn (array $c): bool => str_contains($config, '\\' . $c['rector'] . '::class')));
+    if ($diff['changes'] !== []) {
+        $diffs[] = $diff;
+    }
+}
+$report['file_diffs'] = $diffs;
+$report['changed_files'] = array_map(static fn (array $d): string => $d['file'], $diffs);
+$report['totals']['changed_files'] = count($diffs);
+if ($mode === 'baddiff') {
+    foreach ($report['file_diffs'] as &$d) {
+        $d['diff'] = preg_replace('/^ (.*)$/m', ' $1 // not in the file', $d['diff'], 1);
+    }
+    unset($d);
+}
+if ($mode === 'error') {
+    $report['totals']['errors'] = 1;
+    $report['errors'] = [['message' => 'Syntax error, unexpected T_STRING', 'file' => $path . '/broken.php', 'line' => 3]];
+}
+
+if (!$dryRun) {
+    // php-upgrade-rules applies the dry-run diff itself and never lets Rector write.
+    fwrite(STDERR, "fake rector: called without --dry-run\n");
+    exit(1);
+}
+echo json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
+exit($diffs === [] ? 0 : 2);

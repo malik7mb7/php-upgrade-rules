@@ -1,0 +1,19 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+if (PHP_VERSION_ID < 80100) {
+    fwrite(STDERR, "php-upgrade-rules needs PHP 8.1 or later to run (your code can be older).\n");
+    exit(2);
+}
+
+require dirname(__DIR__) . '/src/bootstrap.php';
+
+$cwd = getcwd();
+if ($cwd === false) {
+    fwrite(STDERR, "Error: cannot read the current folder.\n");
+    exit(2);
+}
+
+exit((new PhpUpgradeRules\Cli($cwd))->run(array_slice($argv, 1)));

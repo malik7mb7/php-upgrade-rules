@@ -1,0 +1,129 @@
+{
+    "totals": {
+        "changed_files": 3,
+        "errors": 0
+    },
+    "file_diffs": [
+        {
+            "file": "{{PATH}}\\deprecated_php81_83.php",
+            "diff": "--- Original\n+++ New\n@@ -7,7 +7,7 @@\n     {\n         $clean = filter_var($name, FILTER_SANITIZE_STRING);\n         $when = strftime('%Y-%m-%d');\n-        $hello = \"Hello ${clean} on ${when}\";\n-        return utf8_encode($hello) . get_class();\n+        $hello = \"Hello {$clean} on {$when}\";\n+        return utf8_encode($hello) . self::class;\n     }\n }\n",
+            "applied_rectors": [
+                "Rector\\Php82\\Rector\\Encapsed\\VariableInStringInterpolationFixerRector",
+                "Rector\\Php83\\Rector\\FuncCall\\RemoveGetClassGetParentClassNoArgsRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Php82\\Rector\\Encapsed\\VariableInStringInterpolationFixerRector",
+                    "line": 10
+                },
+                {
+                    "rector": "Rector\\Php83\\Rector\\FuncCall\\RemoveGetClassGetParentClassNoArgsRector",
+                    "line": 11
+                },
+                {
+                    "rector": "Rector\\Php82\\Rector\\Encapsed\\VariableInStringInterpolationFixerRector",
+                    "line": 10
+                }
+            ]
+        },
+        {
+            "file": "{{PATH}}\\deprecated_php84_86.php",
+            "diff": "--- Original\n+++ New\n@@ -3,20 +3,20 @@\n \n class Exporter\n {\n-    public function export(array $rows, Logger $log = null, $handle = null)\n+    public function export(array $rows, ?Logger $log = null, $handle = null)\n     {\n         foreach ($rows as $row) {\n-            fputcsv($handle, $row);\n+            fputcsv($handle, $row, escape: '\\\\');\n         }\n-        $count = (integer) count($rows);\n+        $count = (int) count($rows);\n         switch ($count) {\n-            case 0;\n+            case 0:\n                 return 'empty';\n         }\n-        if (is_integer($count) && array_key_exists(null, $rows)) {\n-            $listing = `ls`;\n+        if (is_int($count) && array_key_exists('', $rows)) {\n+            $listing = shell_exec('ls');\n         }\n-        define('EXPORT_DONE', true, false);\n+        define('EXPORT_DONE', true);\n         $ch = curl_init();\n         curl_close($ch);\n         trigger_error('stop', E_USER_ERROR);\n@@ -25,6 +25,6 @@\n \n     public function __debugInfo()\n     {\n-        return null;\n+        return [];\n     }\n }\n",
+            "applied_rectors": [
+                "Rector\\Php84\\Rector\\FuncCall\\AddEscapeArgumentRector",
+                "Rector\\Php84\\Rector\\Param\\ExplicitNullableParamTypeRector",
+                "Rector\\Php85\\Rector\\ClassMethod\\NullDebugInfoReturnRector",
+                "Rector\\Php85\\Rector\\FuncCall\\ArrayKeyExistsNullToEmptyStringRector",
+                "Rector\\Php85\\Rector\\ShellExec\\ShellExecFunctionCallOverBackticksRector",
+                "Rector\\Php85\\Rector\\Switch_\\ColonAfterSwitchCaseRector",
+                "Rector\\Removing\\Rector\\FuncCall\\RemoveFuncCallArgRector",
+                "Rector\\Renaming\\Rector\\Cast\\RenameCastRector",
+                "Rector\\Renaming\\Rector\\FuncCall\\RenameFunctionRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Php84\\Rector\\Param\\ExplicitNullableParamTypeRector",
+                    "line": 6
+                },
+                {
+                    "rector": "Rector\\Php84\\Rector\\FuncCall\\AddEscapeArgumentRector",
+                    "line": 9
+                },
+                {
+                    "rector": "Rector\\Renaming\\Rector\\Cast\\RenameCastRector",
+                    "line": 11
+                },
+                {
+                    "rector": "Rector\\Php85\\Rector\\Switch_\\ColonAfterSwitchCaseRector",
+                    "line": 12
+                },
+                {
+                    "rector": "Rector\\Renaming\\Rector\\FuncCall\\RenameFunctionRector",
+                    "line": 16
+                },
+                {
+                    "rector": "Rector\\Php85\\Rector\\FuncCall\\ArrayKeyExistsNullToEmptyStringRector",
+                    "line": 16
+                },
+                {
+                    "rector": "Rector\\Php85\\Rector\\ShellExec\\ShellExecFunctionCallOverBackticksRector",
+                    "line": 17
+                },
+                {
+                    "rector": "Rector\\Removing\\Rector\\FuncCall\\RemoveFuncCallArgRector",
+                    "line": 19
+                },
+                {
+                    "rector": "Rector\\Php85\\Rector\\ClassMethod\\NullDebugInfoReturnRector",
+                    "line": 26
+                }
+            ]
+        },
+        {
+            "file": "{{PATH}}\\removed_in_php80.php",
+            "diff": "--- Original\n+++ New\n@@ -7,12 +7,12 @@\n     while (list($key, $value) = each($cart)) {\n         $out[] = $key . '=' . $value;\n     }\n-    $first = $cart{0};\n+    $first = $cart[0];\n     $sorter = create_function('$a, $b', 'return $a - $b;');\n-    $price = (real) '9.5';\n-    $check = is_real($price);\n-    $label = $price > 10 ? 'big' : $price > 5 ? 'medium' : 'small';\n-    $joined = implode($out, ',');\n+    $price = (float) '9.5';\n+    $check = is_float($price);\n+    $label = ($price > 10 ? 'big' : $price > 5) ? 'medium' : 'small';\n+    $joined = implode(',', $out);\n     $empty = (unset) $first;\n     return money_format('%i', $price) . $label . $joined;\n }\n",
+            "applied_rectors": [
+                "Rector\\CodingStyle\\Rector\\FuncCall\\ConsistentImplodeRector",
+                "Rector\\Php74\\Rector\\ArrayDimFetch\\CurlyToSquareBracketArrayStringRector",
+                "Rector\\Php74\\Rector\\Ternary\\ParenthesizeNestedTernaryRector",
+                "Rector\\Renaming\\Rector\\Cast\\RenameCastRector",
+                "Rector\\Renaming\\Rector\\FuncCall\\RenameFunctionRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Php74\\Rector\\ArrayDimFetch\\CurlyToSquareBracketArrayStringRector",
+                    "line": 10
+                },
+                {
+                    "rector": "Rector\\Renaming\\Rector\\Cast\\RenameCastRector",
+                    "line": 12
+                },
+                {
+                    "rector": "Rector\\Renaming\\Rector\\FuncCall\\RenameFunctionRector",
+                    "line": 13
+                },
+                {
+                    "rector": "Rector\\Php74\\Rector\\Ternary\\ParenthesizeNestedTernaryRector",
+                    "line": 14
+                },
+                {
+                    "rector": "Rector\\CodingStyle\\Rector\\FuncCall\\ConsistentImplodeRector",
+                    "line": 15
+                },
+                {
+                    "rector": "Rector\\Php74\\Rector\\ArrayDimFetch\\CurlyToSquareBracketArrayStringRector",
+                    "line": 10
+                },
+                {
+                    "rector": "Rector\\Php74\\Rector\\Ternary\\ParenthesizeNestedTernaryRector",
+                    "line": 14
+                }
+            ]
+        }
+    ],
+    "changed_files": [
+        "{{PATH}}\\deprecated_php81_83.php",
+        "{{PATH}}\\deprecated_php84_86.php",
+        "{{PATH}}\\removed_in_php80.php"
+    ]
+}

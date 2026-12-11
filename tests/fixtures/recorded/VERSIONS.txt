@@ -1,0 +1,1 @@
+Recorded with Rector 2.9.4 and PHP_CodeSniffer 4.0.4 with PHPCompatibility 10.0.0-alpha3, on PHP 8.2.12.

@@ -1,0 +1,44 @@
+{
+    "name": "malik7mb7/php-upgrade-rules",
+    "description": "Ready-made upgrade rules for old PHP projects: Rector and PHPCompatibility configs with a report that marks each change as a safe fix or one that needs review.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "php",
+        "upgrade",
+        "migration",
+        "rector",
+        "phpcompatibility",
+        "php_codesniffer",
+        "deprecations",
+        "wordpress",
+        "legacy"
+    ],
+    "homepage": "https://github.com/malik7mb7/php-upgrade-rules#readme",
+    "authors": [
+        {
+            "name": "malik7mb7",
+            "homepage": "https://malik7mb7.com/en/"
+        }
+    ],
+    "require": {
+        "php": ">=8.1"
+    },
+    "suggest": {
+        "rector/rector": "^2.9, for the automatic fixes",
+        "squizlabs/php_codesniffer": "^4.0, to run PHPCompatibility",
+        "phpcompatibility/php-compatibility": "^10.0@alpha, to find code that needs a manual change",
+        "phpcompatibility/phpcompatibility-wp": "^3.0@alpha, for WordPress code (--wordpress)"
+    },
+    "autoload": {
+        "psr-4": {
+            "PhpUpgradeRules\\": "src/"
+        }
+    },
+    "bin": [
+        "bin/php-upgrade-rules"
+    ],
+    "scripts": {
+        "test": "php tests/run.php"
+    }
+}
